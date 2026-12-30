@@ -1,0 +1,73 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { INestApplication } from '@nestjs/common';
+import { AppModule } from '../app.module';
+import request from 'supertest';
+import { JwtService } from '@nestjs/jwt';
+
+
+
+describe('Auth (e2e)', () => {
+  let app: INestApplication;
+  let jwtService: JwtService;
+
+  beforeEach(async () => {
+    const module: TestingModule =
+      await Test.createTestingModule({
+        imports: [AppModule],
+      }).compile();
+    jwtService = module.get<JwtService>(JwtService);
+
+    app = module.createNestApplication();
+
+    await app.init();
+  });
+
+  it('should reject requests without a JWT', async () => {
+    await request(app.getHttpServer())
+      .get('/events')
+      .expect(401);
+  });
+
+  it('should reject requests with an invalid JWT', async () => {
+    await request(app.getHttpServer())
+      .get('/events')
+      .set('Authorization', 'Bearer invalid-token')
+      .expect(401);
+  });
+
+  it('should allow requests with a valid JWT', async () => {
+    const token = jwtService.sign({
+      sub: 'user-1',
+      accountId: 'account-1',
+      role: 'OWNER',
+    });
+
+    await request(app.getHttpServer())
+      .get('/events')
+      //set the header
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+  });
+
+  it('should reject an expired JWT', async () => {
+    const token = jwtService.sign(
+      {
+        sub: 'user-1',
+        accountId: 'account-1',
+        role: 'OWNER',
+      },
+      {
+        expiresIn: '-1s',
+      },
+    );
+
+    await request(app.getHttpServer())
+      .get('/events')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(401);
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+});
