@@ -22,6 +22,9 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
+import { AccountRole } from "../../generated/prisma/enums";
+import { RolesGuard } from "../common/guards/roles.guard";
+import { Roles } from "../common/decorators/roles.decorator";
 
 @ApiBearerAuth()
 @ApiTags("WebhookSubscription")
@@ -30,6 +33,8 @@ import {
 export class WebhookSubscriptionController {
   constructor(private webhookSubscriptionService: WebhookSubscriptionService) {}
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(AccountRole.OWNER, AccountRole.ADMIN)
   @Post()
   @ApiOperation({
     summary: "Create a webhook subscription",
@@ -94,6 +99,8 @@ export class WebhookSubscriptionController {
     return this.webhookSubscriptionService.findOne(req.user!.accountId, id);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(AccountRole.OWNER, AccountRole.ADMIN)
   @Patch(":id")
   @ApiOperation({
     summary: "Activate or deactivate a webhook subscription",
@@ -122,6 +129,8 @@ export class WebhookSubscriptionController {
     return this.webhookSubscriptionService.update(req.user!.accountId, id, dto);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(AccountRole.OWNER, AccountRole.ADMIN)
   @Delete(":id")
   @ApiOperation({
     summary: "Delete a webhook subscription",

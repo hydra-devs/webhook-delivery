@@ -7,6 +7,7 @@ import { ApiKeyAuthenticatedRequest } from "../api-key/interface/api-key-auth-re
 import { JwtAuthGuard } from "../auth/jwt-auth/jwt-auth.guard";
 import { NotFoundException } from "@nestjs/common";
 import { BadRequestException } from "@nestjs/common";
+import { AccountRole } from "../../generated/prisma/enums";
 
 describe("EventController", () => {
   let controller: EventsController;
@@ -91,7 +92,7 @@ describe("EventController", () => {
       user: {
         userId: "user-1",
         accountId: "account-1",
-        role: "OWNER",
+        role: AccountRole.OWNER,
       },
     };
 
@@ -198,7 +199,7 @@ describe("EventController", () => {
       NotFoundException,
     );
   });
-  it("should reject invalid pagination parameters", async () => {
+  it("should reject invalid pagination parameters", () => {
     const req: AuthenticatedRequest = {
       headers: {},
       user: {

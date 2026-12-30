@@ -22,6 +22,9 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
+import { AccountRole } from "../../generated/prisma/enums";
+import { Roles } from "../common/decorators/roles.decorator";
+import { RolesGuard } from "../common/guards/roles.guard";
 
 @ApiBearerAuth()
 @ApiTags("WebhookEndpoints")
@@ -32,6 +35,8 @@ export class WebhookEndpointsController {
     private readonly webhookEndpointsService: WebhookEndpointsService,
   ) {}
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(AccountRole.OWNER, AccountRole.ADMIN)
   @Post()
   @ApiOperation({
     summary: "Create a webhook endpoint",
@@ -55,6 +60,8 @@ export class WebhookEndpointsController {
     return this.webhookEndpointsService.create(dto, req.user!.accountId);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(AccountRole.OWNER, AccountRole.ADMIN)
   @Get()
   @ApiOperation({
     summary: "List webhook endpoints belonging to the authenticated account",
@@ -91,6 +98,8 @@ export class WebhookEndpointsController {
     return this.webhookEndpointsService.findOne(req.user!.accountId, id);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(AccountRole.OWNER, AccountRole.ADMIN)
   @Patch(":id")
   @ApiOperation({
     summary: "Update a webhook endpoint",
@@ -120,6 +129,8 @@ export class WebhookEndpointsController {
     return this.webhookEndpointsService.update(req.user!.accountId, id, dto);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(AccountRole.OWNER, AccountRole.ADMIN)
   @Delete(":id")
   @ApiOperation({
     summary: "Delete a webhook endpoint",

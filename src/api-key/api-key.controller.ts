@@ -18,6 +18,9 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
+import { RolesGuard } from "../common/guards/roles.guard";
+import { AccountRole } from "../../generated/prisma/enums";
+import { Roles } from "../common/decorators/roles.decorator";
 
 @ApiBearerAuth()
 @ApiTags("Api Keys")
@@ -26,10 +29,15 @@ import {
 export class ApiKeyController {
   constructor(private readonly apiKeyService: ApiKeyService) {}
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(AccountRole.OWNER)
   @Post()
   create(@Body() dto: CreateApiKeyDto, @Req() req: AuthenticatedRequest) {
     return this.apiKeyService.create(dto, req.user!.accountId);
   }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(AccountRole.OWNER)
   @Get()
   @ApiOperation({
     summary: "List API keys belonging to the authenticated account",
@@ -46,6 +54,8 @@ export class ApiKeyController {
     return this.apiKeyService.findAll(req.user!.accountId);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(AccountRole.OWNER)
   @Delete(":id")
   @ApiOperation({
     summary: "Revoke an API key",

@@ -11,6 +11,9 @@ import {
 import { CreateEventDto } from "./dto/events.dto";
 import { EventsService } from "./events.service";
 import { JwtAuthGuard } from "../auth/jwt-auth/jwt-auth.guard";
+import { RolesGuard } from "../common/guards/roles.guard";
+import { Roles } from "../common/decorators/roles.decorator";
+import { AccountRole } from "../../generated/prisma/enums";
 import type { AuthenticatedRequest } from "../auth/interface/authenticated-request";
 import { ApiKeyGuardTsGuard } from "../api-key/guard/api-key-guard.ts/api-key-guard.ts.guard";
 import { BadRequestException } from "@nestjs/common";
@@ -52,7 +55,8 @@ export class EventsController {
 
   //Event Publishing Endpoint
   @Post()
-  @UseGuards(ApiKeyGuardTsGuard)
+  @UseGuards(ApiKeyGuardTsGuard, RolesGuard)
+  @Roles(AccountRole.OWNER, AccountRole.ADMIN)
   @ApiSecurity("api-key")
   @ApiOperation({
     summary: "Publish an event using an API key",
@@ -73,8 +77,10 @@ export class EventsController {
     return this.eventService.create(dto, req.accountId);
   }
 
+  //Find All
   @Get()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(AccountRole.OWNER, AccountRole.ADMIN)
   @ApiBearerAuth()
   @ApiOperation({
     summary: "Retrieve events belonging to the authenticated account",
@@ -108,6 +114,8 @@ export class EventsController {
     );
   }
 
+
+  //Find one
   @Get(":id")
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()

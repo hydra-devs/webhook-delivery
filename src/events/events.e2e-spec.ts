@@ -10,6 +10,7 @@ import request from "supertest";
 import { EventsService } from "./events.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { createHash } from "crypto";
+import { Server } from "http";
 
 const mockEventsService = {
   findAll: jest.fn().mockResolvedValue([
@@ -112,7 +113,7 @@ describe("Events (e2e)", () => {
   // });
 
   it("/events (GET) should return events", async () => {
-    const response = await request(app.getHttpServer())
+    const response = await request(app.getHttpServer() as Server)
       .get("/events")
       .expect(200);
 
@@ -126,7 +127,7 @@ describe("Events (e2e)", () => {
   });
 
   it("/events (GET) should filter events by eventType", async () => {
-    const response = await request(app.getHttpServer())
+    const response = await request(app.getHttpServer() as Server)
       .get("/events")
       .query({ eventType: "payment.successful" })
       .expect(200);
@@ -146,7 +147,7 @@ describe("Events (e2e)", () => {
   });
 
   it("/events (GET) should support pagination", async () => {
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as Server)
       .get("/events")
       .query({
         page: 2,
@@ -163,7 +164,7 @@ describe("Events (e2e)", () => {
   });
 
   it("/events (GET) should reject invalid pagination", async () => {
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as Server)
       .get("/events")
       .query({
         page: 0,
@@ -176,7 +177,7 @@ describe("Events (e2e)", () => {
 
   //TEST POST REQUEST
   it("/events (POST) should reject requests without an API key", async () => {
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as Server)
       .post("/events")
       .send({
         eventType: "payment.successful",
@@ -186,7 +187,7 @@ describe("Events (e2e)", () => {
   });
 
   it("/events (POST) should reject an invalid API key", async () => {
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as Server)
       .post("/events")
       .set("x-api-key", "sampleinvalid-api-key")
       .send({
@@ -197,7 +198,7 @@ describe("Events (e2e)", () => {
   });
 
   it("/events (POST) should accept a valid API key", async () => {
-    const response = await request(app.getHttpServer())
+    const response = await request(app.getHttpServer() as Server)
       .post("/events")
       .set("x-api-key", "Sample-valid-api-key")
       .send({
@@ -209,7 +210,7 @@ describe("Events (e2e)", () => {
   });
 
   it("/events (POST) should create an event with a valid API key", async () => {
-    const response = await request(app.getHttpServer())
+    const response = await request(app.getHttpServer() as Server)
       .post("/events")
       .set("x-api-key", "Sample-valid-api-key")
       .send({
@@ -257,7 +258,7 @@ describe("Events (e2e)", () => {
   });
 
   it("/events (POST) should reject invalid event data", async () => {
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as Server)
       .post("/events")
       .set("x-api-key", "Sample-valid-api-key")
       .send({
@@ -270,7 +271,7 @@ describe("Events (e2e)", () => {
   });
 
   it("/events (POST) should reject a non-object payload", async () => {
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as Server)
       .post("/events")
       .set("x-api-key", "Sample-valid-api-key")
       .send({

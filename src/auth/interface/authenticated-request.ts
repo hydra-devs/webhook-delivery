@@ -1,7 +1,9 @@
+import { AccountRole } from "../../../generated/prisma/enums";
+
 export interface JwtPayload {
   sub: string;
   accountId: string;
-  role: string;
+  role: AccountRole;
 }
 
 export interface AuthenticatedRequest {
@@ -11,6 +13,6 @@ export interface AuthenticatedRequest {
   user?: {
     userId: string;
     accountId: string;
-    role: string;
+    role: AccountRole;
   };
 }
